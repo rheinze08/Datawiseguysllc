@@ -29,6 +29,8 @@ class SiteRegressionTests(unittest.TestCase):
         self.assertIn("'name': 'Ledger Lite'", self.template)
         self.assertIn("https://www.ledgerlitedwg.com", self.template)
         self.assertIn("https://www.rolycode.com", self.template)
+        self.assertIn("'name': 'The Dig'", self.template)
+        self.assertIn("https://rheinze08.github.io/the-dig-web/", self.template)
         self.assertIn("'status': 'Released'", self.template)
         self.assertIn("'name': 'Dylan Cael'", self.template)
         self.assertIn("'image_url': 'output/assets/dylan_cael_headshot_20260717.webp'", self.template)
@@ -52,15 +54,17 @@ class SiteRegressionTests(unittest.TestCase):
     def test_generated_index_matches_template_defaults(self):
         subprocess.run([sys.executable, "scripts/render_index.py"], cwd=ROOT, check=True)
         rendered = INDEX.read_text(encoding="utf-8")
-        for text in ("Ledger Lite", "www.ledgerlitedwg.com", "www.rolycode.com", "Dylan Cael"):
+        for text in ("Ledger Lite", "www.ledgerlitedwg.com", "www.rolycode.com", "The Dig", "Dylan Cael"):
             self.assertIn(text, rendered)
         self.assertNotIn("Voice Ledger Lite", rendered)
         self.assertNotIn("View Repo", rendered)
-        self.assertEqual(rendered.count('class="project-status">Released</span>'), 4)
+        self.assertEqual(rendered.count('class="project-status">Released</span>'), 5)
         self.assertEqual(rendered.count('class="project-status project-status-developing"'), 2)
         self.assertEqual(rendered.count('class="team-card"'), 2)
         self.assertIn('src="output/assets/dylan_cael_headshot_20260717.webp"', rendered)
         self.assertIn('href="https://www.rolycode.com"', rendered)
+        self.assertIn('src="output/assets/the_dig_logo.webp"', rendered)
+        self.assertIn('href="https://rheinze08.github.io/the-dig-web/"', rendered)
         self.assertIn('href="https://x.com/rheinze08"', rendered)
 
     def test_redesign_content_and_accessibility_in_both_renderers(self):
@@ -70,12 +74,12 @@ class SiteRegressionTests(unittest.TestCase):
                 self.assertIn('href="#main-content"', rendered)
                 self.assertIn('id="main-content"', rendered)
                 self.assertIn('Practical software for complex workflows.', rendered)
-                self.assertIn('4 released', rendered)
+                self.assertIn('5 released', rendered)
                 for text in ('Senior Data Scientist', 'Economics', 'AI Engineer', 'Computer Science'):
                     self.assertIn(text, rendered)
                 self.assertIn('2 in development', rendered)
                 self.assertNotIn('Bio coming soon.', rendered)
-                self.assertEqual(len(re.findall(r'<h4>', rendered)), 6)
+                self.assertEqual(len(re.findall(r'<h4>', rendered)), 7)
                 self.assertEqual(rendered.count('https://x.com/rheinze08'), 1)
                 self.assertIn('Have a question about our products?', rendered)
                 for tag in re.findall(r'<img\b[^>]*>', rendered):
